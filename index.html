@@ -4024,7 +4024,7 @@ const TC_KEY='typeCfgData';
 const TC_ORGS=['中国昊华','安迪苏','扬农化工','中化蓝天','浙化院','北化机'];
 const TC_LEVELS=[{id:'self',name:'仅本人'},{id:'cur',name:'仅本级'},{id:'sub',name:'本级及以下'}];
 const tcLevelName=id=>(TC_LEVELS.find(l=>l.id===id)||{}).name||'—';
-let tcData=[],tcEditId=null,tcLockScope=false,tcPage=1,tcPageSize=10,tcFilter={};
+let tcData=[],tcEditId=null,tcDetailId=null,tcLockScope=false,tcPage=1,tcPageSize=10,tcFilter={};
 /* 视角权限：tcRole='hq' 总部管理员可维护全部；tcRole='unit' 单位管理员仅可配置和查看本单位类型 */
 let tcRole='hq',tcRoleOrg=TC_ORGS[0];
 function tcInitData(){
@@ -4172,6 +4172,22 @@ function typeCfgHTML(){
       </div>
     </div>
     </div>
+    <!-- 详情页（只读） -->
+    <div class="mp-view-pane" id="tc-view-detail">
+    <div class="rpt-head-row mp-detail-head">
+      <div class="rpt-list-head">
+        <h1>类型详情 <span class="mp-status-badge" id="tc-detail-status">启用中</span></h1>
+      </div>
+    </div>
+    <div class="mp-card mp-sub-page">
+      <div class="mp-card-head"><h2>基本信息</h2></div>
+      <div class="mp-detail-info" id="tc-detail-body"></div>
+    </div>
+    <div class="mp-form-foot">
+      <button class="btn-rpt-cfg" id="tc-detail-back">返回</button>
+      <button class="btn-rpt-cfg primary" id="tc-detail-edit">编辑</button>
+    </div>
+    </div>
   </section>`;
 }
 function tcLoad(){tcData=tcInitData();return tcData;}
@@ -4231,8 +4247,8 @@ function renderTypeRules(){
       ?`<td class="mp-status"><span class="mp-status-label${t.enabled?' on':''}">${t.enabled?'启用中':'已停用'}</span></td>`
       :`<td class="mp-status"><span class="switch${t.enabled?' on':''}" data-act="toggle" role="switch" aria-checked="${t.enabled}" tabindex="0" title="${t.enabled?'点击停用':'点击启用'}"></span><span class="mp-status-label${t.enabled?' on':''}">${t.enabled?'启用中':'已停用'}</span></td>`;
     const opCell=readOnly
-      ?`<td><div class="mp-row-tools"><span class="mp-meta">仅总部可维护</span></div></td>`
-      :`<td><div class="mp-row-tools"><button data-act="edit">详情</button><button class="del" data-act="del" ${canDel?'':'data-lock="1"'}>删除</button></div></td>`;
+      ?`<td><div class="mp-row-tools"><button data-act="detail">详情</button><span class="mp-meta">仅总部可维护</span></div></td>`
+      :`<td><div class="mp-row-tools"><button data-act="detail">详情</button><button class="del" data-act="del" ${canDel?'':'data-lock="1"'}>删除</button></div></td>`;
     return `<tr class="tc-rule" data-id="${t.id}">
       <td>${start+i+1}</td>
       <td class="tc-name-cell" data-tip="${dprEsc(t.name)}">${dprEsc(t.name)}</td>
@@ -4263,6 +4279,30 @@ function tcSyncEnabled(){
 }
 function tcScopeCard(){
   return document.querySelector('#tc-scope .tc-radio-card.on');
+}
+function openTcDetail(id){
+  const t=tcData.find(x=>x.id===id);if(!t)return;
+  tcDetailId=id;
+  const readOnly=tcRole!=='hq'&&t.org==='';
+  const left=[
+    ['类型名称',dprEsc(t.name)],
+    ['类型来源',t.builtin?'系统内置':'自建'],
+    ['适用层级',tcLevelName(t.level)],
+    ['所属单位',dprEsc(t.org||'总部')]
+  ];
+  const right=[
+    ['启停状态',t.enabled?'启用中':'已停用'],
+    ['创建人',dprEsc(t.creator||'—')],
+    ['更新人',dprEsc(t.updater||'—')],
+    ['更新时间',dprEsc(t.updated||'—')]
+  ];
+  const item=x=>`<div class="mp-detail-item"><span class="k">${x[0]}</span><span class="v${x[1]==='—'?' dim':''}">${x[1]}</span></div>`;
+  const descRow=`<div class="mp-detail-item" style="grid-column:1/-1"><span class="k">类型说明</span><span class="v${t.desc?'':' dim'}">${dprEsc(t.desc||'—')}</span></div>`;
+  document.getElementById('tc-detail-body').innerHTML='<div>'+left.map(item).join('')+'</div><div>'+right.map(item).join('')+'</div>'+descRow;
+  const badge=document.getElementById('tc-detail-status');
+  badge.textContent=t.enabled?'启用中':'已停用';badge.classList.toggle('off',!t.enabled);
+  document.getElementById('tc-detail-edit').style.display=readOnly?'none':'';
+  tcShowView('detail');
 }
 function openTcForm(id){
   tcEditId=id||null;
@@ -4339,6 +4379,13 @@ function bindTypeCfg(){
     showToast(tcRole==='hq'?'已切换至总部管理员视角，可维护全部类型':'已切换至「'+tcRoleOrg+'」单位管理员视角，仅可配置和查看本单位的类型');
   };
   page.querySelector('#tc-add').onclick=()=>openTcForm(null);
+  page.querySelector('#tc-detail-back').onclick=()=>{tcDetailId=null;tcShowView('list');renderTypeRules();};
+  page.querySelector('#tc-detail-edit').onclick=()=>{
+    const t=tcData.find(x=>x.id===tcDetailId);if(!t)return;
+    if(tcRole!=='hq'&&t.org===''){showToast('总部下发的类型仅总部管理员可维护');return;}
+    if(DEFAULT_TYPE_NAMES.includes(t.name)&&curRole!=='admin'){showToast('「'+t.name+'」为默认通用隐患类型，仅管理员可编辑');return;}
+    openTcForm(t.id);
+  };
   page.querySelector('#tq-search').onclick=()=>{
     tcFilter={name:val('tq-name').trim(),level:val('tq-level'),src:val('tq-src'),enabled:val('tq-enabled'),org:val('tq-org')};
     tcPage=1;renderTypeRules();
@@ -4355,7 +4402,9 @@ function bindTypeCfg(){
     const btn=e.target.closest('[data-act]');if(!btn)return;
     const id=btn.closest('.tc-rule').dataset.id;
     const act=btn.dataset.act;
-    if(act==='edit'){
+    if(act==='detail'){
+      openTcDetail(id);
+    }else if(act==='edit'){
       const t=tcData.find(x=>x.id===id);
       if(t&&tcRole!=='hq'&&t.org===''){showToast('总部下发的类型仅总部管理员可维护');return;}
       if(t&&tcRole!=='hq'&&t.org&&t.org!==tcRoleOrg){showToast('仅可维护本单位的类型');return;}
