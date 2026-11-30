@@ -4117,9 +4117,9 @@ function typeCfgHTML(){
     <div class="mp-card mp-list-card">
       <div class="mp-list-scroll">
         <table class="mp-list-table">
-          <colgroup><col class="col-no"><col style="width:200px"><col><col style="width:96px"><col style="width:170px"><col style="width:98px"><col style="width:110px"><col class="col-op"></colgroup>
+          <colgroup><col class="col-no"><col style="width:200px"><col><col style="width:96px"><col style="width:170px"><col style="width:140px"><col style="width:98px"><col style="width:110px"><col class="col-op"></colgroup>
           <thead><tr>
-            <th>序号</th><th>类型名称</th><th>类型说明</th><th>类型来源</th><th>适用层级</th><th>启停状态</th><th>更新时间</th><th>操作</th>
+            <th>序号</th><th>类型名称</th><th>类型说明</th><th>类型来源</th><th>适用层级</th><th>所属单位</th><th>启停状态</th><th>更新时间</th><th>操作</th>
           </tr></thead>
           <tbody id="tc-rows"></tbody>
         </table>
@@ -4217,27 +4217,29 @@ function renderTypeRules(){
   const start=(tcPage-1)*tcPageSize,rows=list.slice(start,start+tcPageSize);
   const c=document.getElementById('tc-count');if(c)c.textContent=list.length;
   if(!rows.length){
-    wrap.innerHTML='<tr><td colspan="8" class="mp-empty">暂无符合条件的类型，点击右上角「新增类型」创建</td></tr>';
+    wrap.innerHTML='<tr><td colspan="9" class="mp-empty">暂无符合条件的类型，点击右上角「新增类型」创建</td></tr>';
     tcRenderPager(totalPages);return;
   }
   wrap.innerHTML=rows.map((t,i)=>{
     const isDef=DEFAULT_TYPE_NAMES.includes(t.name);
     const readOnly=tcRole!=='hq'&&t.org==='';
     const srcCls=t.builtin?'builtin':'custom',srcTxt=t.builtin?'系统内置':'自建';
-    const scopeCell=`<td data-tip="${dprEsc((tcLevelName(t.level))+(t.org?' · '+t.org:''))}">${dprEsc(tcLevelName(t.level))}${(tcRole==='hq'&&t.org)?` <span class="tc-org-badge">${dprEsc(t.org)}</span>`:''}</td>`;
+    const scopeCell=`<td data-tip="${dprEsc(tcLevelName(t.level))}">${dprEsc(tcLevelName(t.level))}</td>`;
+    const orgCell=`<td class="tc-name-cell" data-tip="${dprEsc(t.org||'总部')}">${dprEsc(t.org||'总部')}</td>`;
     const canDel=!(isDef&&curRole!=='admin');
     const statusCell=readOnly
       ?`<td class="mp-status"><span class="mp-status-label${t.enabled?' on':''}">${t.enabled?'启用中':'已停用'}</span></td>`
       :`<td class="mp-status"><span class="switch${t.enabled?' on':''}" data-act="toggle" role="switch" aria-checked="${t.enabled}" tabindex="0" title="${t.enabled?'点击停用':'点击启用'}"></span><span class="mp-status-label${t.enabled?' on':''}">${t.enabled?'启用中':'已停用'}</span></td>`;
     const opCell=readOnly
       ?`<td><div class="mp-row-tools"><span class="mp-meta">仅总部可维护</span></div></td>`
-      :`<td><div class="mp-row-tools"><button data-act="edit">编辑</button><button class="del" data-act="del" ${canDel?'':'data-lock="1"'}>删除</button></div></td>`;
+      :`<td><div class="mp-row-tools"><button data-act="edit">详情</button><button class="del" data-act="del" ${canDel?'':'data-lock="1"'}>删除</button></div></td>`;
     return `<tr class="tc-rule" data-id="${t.id}">
       <td>${start+i+1}</td>
       <td class="tc-name-cell" data-tip="${dprEsc(t.name)}">${dprEsc(t.name)}</td>
       <td class="tc-desc-cell" data-tip="${dprEsc(t.desc||'')}">${dprEsc(t.desc||'—')}</td>
       <td><span class="tc-src-badge ${srcCls}">${srcTxt}</span></td>
       ${scopeCell}
+      ${orgCell}
       ${statusCell}
       <td>${dprEsc(t.updated||'—')}</td>
       ${opCell}
