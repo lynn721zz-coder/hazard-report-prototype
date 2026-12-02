@@ -5041,12 +5041,13 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElemen
     tip.style.left=left+'px';tip.style.top=top+'px';
   };
   const hide=()=>{tip.classList.remove('show');curEl=null;};
+  /* 仅服务于配置标签等非表格元素；表格单元格由 #mp-tip 独占，避免双气泡 */
   document.addEventListener('mouseover',e=>{
-    const el=e.target.closest('[data-tip]');
+    const el=e.target.closest('[data-tip]:not(td)');
     if(el===curEl)return;
     curEl=el;el?show(el):hide();
   });
-  document.addEventListener('focusin',e=>{const el=e.target.closest('[data-tip]');if(el){curEl=el;show(el);}});
+  document.addEventListener('focusin',e=>{const el=e.target.closest('[data-tip]:not(td)');if(el){curEl=el;show(el);}});
   document.addEventListener('focusout',()=>{if(curEl){hide();}});
   window.addEventListener('scroll',()=>{if(curEl)show(curEl);},true);
 })();
