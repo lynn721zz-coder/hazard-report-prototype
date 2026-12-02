@@ -3464,6 +3464,8 @@ const MP_CHANNELS=[
 ];
 const MP_FORM_CHANNELS=['station','sms','email'];
 const MP_FORMS=[{id:'todo',name:'待办事项'},{id:'message',name:'系统消息'}];
+/* 报告类场景的通知形式固定为系统消息 */
+const MP_FIXED_FORM_SCENES=['dpr-done','report-done','report-fail'];
 const MP_DEPTS=[
   {id:'',name:'请选择适用单位'},{id:'hq',name:'中国中化（总部）'},{id:'haohua',name:'中国昊华'},
   {id:'andisu',name:'安迪苏'},{id:'yangnong',name:'扬农化工'},{id:'lantian',name:'中化蓝天'},
@@ -3650,6 +3652,7 @@ function msgPushHTML(){
           <div class="mp-field">
             <span class="mp-lbl">通知形式<span class="req">*</span></span>
             <div class="mp-check-line" id="mp-forms"></div>
+            <div class="tc-hint" id="mp-form-hint" style="display:none">仅支持系统消息</div>
           </div>
 
           <div class="mp-field">
@@ -3808,6 +3811,18 @@ function mpSetObjSelect(id,val,list){
   }
   el.value=v;
 }
+function mpSyncSceneForm(){
+  const fixed=MP_FIXED_FORM_SCENES.includes(document.getElementById('mp-scene').value);
+  const radios=[...document.querySelectorAll('#mp-forms input')];
+  if(fixed){
+    radios.forEach(i=>{i.checked=(i.value==='message');i.disabled=true;});
+  }else{
+    radios.forEach(i=>i.disabled=false);
+    if(!radios.some(i=>i.checked)){const m=radios.find(i=>i.value==='message');if(m)m.checked=true;}
+  }
+  const hint=document.getElementById('mp-form-hint');
+  if(hint)hint.style.display=fixed?'':'none';
+}
 function openMpModal(id){
   mpEditId=id||null;
   const r=id?mpData.find(x=>x.id===id):null;
@@ -3850,6 +3865,7 @@ function openMpModal(id){
     document.getElementById('mp-custom').style.display='none';
     setMpSwitch(true);
   }
+  mpSyncSceneForm();
   mpSyncCount();mpSyncEnabled();
   mpShowView('form');
 }
@@ -3927,7 +3943,7 @@ function saveMpRule(){
   const enabled=document.getElementById('mp-enabled').classList.contains('on');
   const scene=document.getElementById('mp-scene').value;
   const dept=document.getElementById('mp-dept').value;
-  const patch={scene,dept,name,forms,channels,objects,custom,enabled,updated:mpNow()};
+  const patch={scene,dept,name,forms:MP_FIXED_FORM_SCENES.includes(scene)?['message']:forms,channels,objects,custom,enabled,updated:mpNow()};
   if(mpEditId){
     const r=mpData.find(x=>x.id===mpEditId);
     if(r)Object.assign(r,patch);
@@ -3943,6 +3959,7 @@ function bindMsgPush(){
   const page=document.getElementById('page-msg-push');
   if(!page)return;
   page.querySelector('#mp-add').onclick=()=>openMpModal(null);
+  page.querySelector('#mp-scene').onchange=mpSyncSceneForm;
   const val=id=>document.getElementById(id).value;
   page.querySelector('#mq-search').onclick=()=>{
     mpFilter={name:val('mq-name').trim(),dept:val('mq-dept'),scene:val('mq-scene'),form:val('mq-form'),channel:val('mq-channel'),enabled:val('mq-enabled'),from:val('mq-from'),to:val('mq-to')};
