@@ -4101,7 +4101,6 @@ function typeCfgHTML(){
           <option value="hq">总部管理员视角</option>
           ${TC_ORGS.map(o=>`<option value="unit:${o}">单位管理员 · ${o}</option>`).join('')}
         </select>
-        <button class="btn-rpt-cfg primary" id="tc-add"><svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>新增类型</button>
       </div>
     </div>
     <div class="mp-query">
@@ -4119,6 +4118,9 @@ function typeCfgHTML(){
         <button class="btn-rpt-cfg primary" id="tq-search">查询</button>
         <button class="btn-rpt-cfg" id="tq-reset">重置</button>
       </div>
+    </div>
+    <div class="mp-list-toolbar">
+      <button class="btn-rpt-cfg primary" id="tc-add"><svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>新增类型</button>
     </div>
     <div class="mp-card mp-list-card">
       <div class="mp-list-scroll">
@@ -4244,7 +4246,7 @@ function renderTypeRules(){
   const start=(tcPage-1)*tcPageSize,rows=list.slice(start,start+tcPageSize);
   const c=document.getElementById('tc-count');if(c)c.textContent=list.length;
   if(!rows.length){
-    wrap.innerHTML='<tr><td colspan="10" class="mp-empty">暂无符合条件的类型，点击右上角「新增类型」创建</td></tr>';
+    wrap.innerHTML='<tr><td colspan="10" class="mp-empty">暂无符合条件的类型，点击上方「新增类型」创建</td></tr>';
     tcRenderPager(totalPages);return;
   }
   wrap.innerHTML=rows.map((t,i)=>{
