@@ -336,6 +336,16 @@
   /* 标签容器：flex 布局统一间距 */
   #cfg-tags{display:flex;flex-wrap:wrap;gap:8px}
   #cfg-tags .tag-pick{margin:0}
+  /* 所属单位筛选 chip */
+  .fo-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+  .fo-row .fo-lb{font-size:12px;color:var(--text-tertiary);margin-right:2px}
+  .fo-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border:1px solid var(--border-strong);border-radius:var(--radius-full);font-size:12px;color:var(--text-secondary);background:var(--bg-card);cursor:pointer;transition:all .15s;user-select:none;white-space:nowrap}
+  .fo-chip:hover{border-color:var(--sys-primary);color:var(--sys-primary)}
+  .fo-chip.on{background:var(--sys-primary-bg);border-color:var(--sys-primary);color:var(--sys-primary-deep);font-weight:500}
+  .fo-chip .n{font-size:11px;color:var(--text-tertiary);font-weight:400}
+  .fo-chip.on .n{color:var(--sys-primary)}
+  /* 单位自建类型标签角标 */
+  .tag-pick .tag-org{display:inline-flex;align-items:center;margin-left:5px;padding:0 6px;height:16px;border-radius:var(--radius-sm);background:var(--gray-100);color:var(--text-tertiary);font-size:10.5px;font-weight:400;line-height:16px}
   /* 全局标签说明气泡（fixed 定位，不受容器 overflow 裁剪） */
   #tag-tip{position:fixed;max-width:300px;padding:9px 12px;background:#374151;color:#fff;font-size:12px;line-height:1.7;border-radius:var(--radius-md);box-shadow:0 6px 20px rgba(0,0,0,.2);z-index:400;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .16s,transform .16s}
   #tag-tip.show{opacity:1;transform:translateY(0)}
@@ -1007,6 +1017,7 @@
       </div>
       <div>
         <div class="field-label">下一阶段关注的隐患类型 <span class="req">*</span> <span id="cfg-type-cnt" style="font-size:12px;color:var(--sys-primary);font-weight:600;margin-left:2px">已选 0/15</span> <span style="font-size:12px;color:var(--text-tertiary);font-weight:400">（可多选，每份报告最多 15 种；悬浮标签可查看类型说明）</span></div>
+        <div class="fo-row" id="cfg-org-filter"><span class="fo-lb">所属单位</span></div>
         <div id="cfg-tags"></div>
         <div class="cfg-add-box" id="cfg-add-row">
           <div class="ab-head"><svg viewBox="0 0 24 24" fill="none" style="width:13px;height:13px;color:var(--sys-primary)"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>新增自定义类型<span style="font-weight:400;color:var(--text-tertiary)">（仅管理员）</span></div>
@@ -1103,17 +1114,19 @@
     </div>
     <div class="modal-body" data-page-node-id="PMaOJjghUjsDtB7UIrTcLo">
       <div style="margin-bottom:16px" data-page-node-id="tQc27IEvr5ANeYnL9cG2dC">
+        <div class="field-label">所属单位 <span style="font-size:12px;color:var(--text-tertiary);font-weight:400">（按单位层级展示可选用的隐患类型）</span></div>
+        <select id="ai-org" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;background:var(--bg-card);color:var(--text-primary)">
+          <option value="中国中化" selected>中国中化</option>
+          <option value="中化能源">中化能源</option><option value="先正达">先正达</option><option value="中化化肥">中化化肥</option>
+          <option value="化工事业部">化工事业部</option><option value="蓝星公司">蓝星公司</option><option value="中国昊华">中国昊华</option>
+          <option value="鲁西集团">鲁西集团</option><option value="沧州大化">沧州大化</option><option value="氯碱事业部">氯碱事业部</option>
+          <option value="橡胶公司">橡胶公司</option><option value="中化装备">中化装备</option><option value="中化环境">中化环境</option>
+        </select>
+      </div>
+      <div style="margin-bottom:4px" data-page-node-id="tQc27IEvr5ANeYnL9cG2dC">
         <div class="field-label" data-page-node-id="boY0Jf9KEfxBGuvAD6XGdg">关注的隐患类型 <span class="req" data-page-node-id="CsFN6zuRof3pnB6OCcnYH2">*</span> <span id="ai-type-cnt" style="font-size:12px;color:var(--sys-primary);font-weight:600;margin-left:2px">已选 0/15</span> <span style="font-size:12px;color:var(--text-tertiary);font-weight:400" data-page-node-id="NFksgexLRPCGfy7uneRinq">（可多选，每份报告最多 15 种）</span></div>
-        <div id="ai-tags" data-page-node-id="18BBYBwFUHqeAPAylznn3A">
-          <span class="tag-pick" data-page-node-id="bSPpXbEIuAnQVCdHgMPDSd">设备本体及附件缺陷</span>
-          <span class="tag-pick" data-page-node-id="hLsEnBxLsYWl8NYVv2d2uz">物理安全防护设施缺失</span>
-          <span class="tag-pick" data-page-node-id="ns8WaoQZ0vBFdGJKd2T4lr">电气设备设施隐患</span>
-          <span class="tag-pick" data-page-node-id="Mh7htUrZI7BooeQ7eLmfGM">介质泄漏/密封点失效</span>
-          <span class="tag-pick" data-page-node-id="3U8TGhjDTfKLsodcOk0fCM">现场标识与信息识别</span>
-          <span class="tag-pick" data-page-node-id="sbecOrKQzxDgiyA7GHiKBa">个体防护不足</span>
-          <span class="tag-pick" data-page-node-id="PkoD65zzFwSTAvInEG0kkM">人的不安全行为</span>
-          <span class="tag-pick" data-page-node-id="BhmHQccMue5CegIvQipDfp">现场环境与污染控制</span>
-        </div>
+        <div class="fo-row" id="ai-org-filter"><span class="fo-lb">所属单位</span></div>
+        <div id="ai-tags" data-page-node-id="18BBYBwFUHqeAPAylznn3A"></div>
       </div>
     </div>
     <div class="modal-foot" data-page-node-id="8CwlGCPxjV4Tm59SvYFJM0">
@@ -1397,11 +1410,30 @@ function bindHazardList(){
   });
   document.getElementById('hz-listmode').addEventListener('click',()=>showToast('列配置面板（原型演示）'));
   const aiModal=document.getElementById('ai-modal');
-  function openAIModal(){
-    /* 候选类型与生成配置共用同一候选池（含用户新增类型），每次打开动态渲染；悬浮标签显示类型说明 */
-    const wrap=document.getElementById('ai-tags');
-    if(wrap)wrap.innerHTML=cfgTypeOptions.map(t=>`<span class="tag-pick"${cfgTypeDesc[t]?` data-tip="${t}|${cfgTypeDesc[t]}"`:''}>${t}</span>`).join('');
+  /* AI 弹窗按当前所属单位视角渲染类型标签；悬浮标签显示类型说明 */
+  let aiTypeSel=[];
+  function renderAITags(){
+    const wrap=document.getElementById('ai-tags');if(!wrap)return;
+    /* 切换视角/筛选前保留已选名称，重建后恢复，避免清空已选 */
+    aiTypeSel=[...new Set([...aiTypeSel,...[...wrap.querySelectorAll('.tag-pick.on')].map(t=>t.dataset.type)])];
+    const viewOrg=document.getElementById('ai-org').value;
+    const pool=cfgPool(viewOrg);
+    if(aiFilterOrg!==null&&!pool.some(t=>(t.org||'')===aiFilterOrg))aiFilterOrg=null;
+    renderCfgFilterChips('ai',pool);
+    const shown=aiFilterOrg===null?pool:pool.filter(t=>(t.org||'')===aiFilterOrg);
+    wrap.innerHTML=shown.map(t=>{
+      const desc=t.desc||'';
+      const orgTag=t.org?`<span class="tag-org">${dprEsc(t.org)}</span>`:'';
+      return `<span class="tag-pick${aiTypeSel.includes(t.name)?' on':''}" data-type="${dprEsc(t.name)}"${desc?` data-tip="${dprEsc(t.name)}|${dprEsc(desc)}"`:''}>${dprEsc(t.name)}${orgTag}</span>`;
+    }).join('');
     bindAITagSelect();
+    syncAICnt();
+  }
+  function openAIModal(){
+    /* 视角默认跟随报告配置所属单位；候选池与生成配置共用，按层级可见性过滤 */
+    document.getElementById('ai-org').value=rptConfig.org||'中国中化';
+    aiFilterOrg=null;aiTypeSel=[];
+    renderAITags();
     aiModal.hidden=false;requestAnimationFrame(()=>aiModal.classList.add('show'));
   }
   function closeAIModal(){aiModal.classList.remove('show');setTimeout(()=>{aiModal.hidden=true;},220);}
@@ -1421,9 +1453,10 @@ function bindHazardList(){
       syncAICnt();
     }));
   }
+  document.getElementById('ai-org').addEventListener('change',()=>{aiFilterOrg=null;renderAITags();});
   document.getElementById('ai-modal-go').addEventListener('click',(e)=>{
     eventShiftFired=!!(e&&e.shiftKey); /* Shift+点击：演示失败与自动重试场景 */
-    const picked=[...aiModal.querySelectorAll('#ai-tags .tag-pick.on')].map(t=>t.textContent.trim());
+    const picked=[...aiModal.querySelectorAll('#ai-tags .tag-pick.on')].map(t=>t.dataset.type);
     if(picked.length===0){showToast('请至少选择一个关注的隐患类型');return;}
     const listPage=document.getElementById('page-hazard-list');
     const inputs=listPage?[...listPage.querySelectorAll('.fi-input')].map(i=>i.value.trim()):[];
@@ -4073,13 +4106,49 @@ function tcInitData(){
   return hq.concat(unit);
 }
 function tcSave(){try{localStorage.setItem(TC_KEY,JSON.stringify(tcData));return true;}catch(e){return false;}}
-/* 类型配置变化后同步总部下发的启用类型（本级及以下）到报告配置候选池，保证报告配置页 / AI 分析口径一致 */
+/* ===== 隐患类型候选池：按所属单位视角 + 层级可见性动态过滤 =====
+   可见性规则（与类型配置页一致）：
+   - 总部视角（当前单位为「中国中化」）：看全部类型
+   - 下级单位视角：总部/上级维护(org==='')仅「本级及以下」(sub)下放；「仅本人」「仅本级」不下放
+                  本单位自建：sub/cur 可见；self 仅创建人本人可见
+                  其他单位维护：不可见 */
+function cfgTypeVisible(t,viewOrg){
+  if(!t||t.enabled===false)return false;
+  if(viewOrg==='中国中化'||viewOrg==='')return true;
+  if(t.org==='')return t.level==='sub';
+  if(t.org!==viewOrg)return false;
+  if(t.level==='self')return t.creator===CUR_USER_NAME;
+  return true;
+}
+function cfgPool(viewOrg){
+  tcData=tcLoad();
+  return tcData.filter(t=>cfgTypeVisible(t,viewOrg));
+}
+function cfgOrgUnits(pool){
+  const set=new Set();pool.forEach(t=>set.add(t.org||''));
+  return ['',...TC_ORGS].filter(o=>set.has(o));
+}
+/* 通用所属单位筛选 chip：prefix='cfg' 报告配置弹窗 / 'ai' AI 分析弹窗 */
+let cfgFilterOrg=null,aiFilterOrg=null; /* null=全部；''=总部；具体单位名=该单位 */
+function renderCfgFilterChips(prefix,pool){
+  const box=document.getElementById(prefix+'-org-filter');if(!box)return;
+  const cur=prefix==='cfg'?cfgFilterOrg:aiFilterOrg;
+  const chip=u=>`<span class="fo-chip${cur===u?' on':''}" data-org="${dprEsc(u)}">${u===''?'总部':dprEsc(u)} <span class="n">${pool.filter(t=>(t.org||'')===u).length}</span></span>`;
+  box.innerHTML=`<span class="fo-lb">所属单位</span><span class="fo-chip${cur===null?' on':''}" data-org="__all__">全部 <span class="n">${pool.length}</span></span>`+cfgOrgUnits(pool).filter(u=>pool.some(t=>(t.org||'')===u)).map(chip).join('');
+  box.onclick=e=>{
+    const c=e.target.closest('.fo-chip');if(!c)return;
+    const u=c.dataset.org==='__all__'?null:c.dataset.org;
+    if(prefix==='cfg'){cfgFilterOrg=u;renderCfgTypeTags();}
+    else{aiFilterOrg=u;renderAITags();}
+  };
+}
+/* 类型配置变化后同步全量类型名称与说明，保证两个弹窗按视角过滤时口径一致 */
 function tcPushToCfg(){
-  cfgTypeOptions=tcData.filter(t=>t.org===''&&t.level==='sub'&&t.enabled!==false).map(t=>t.name);
-  tcData.forEach(t=>{
-    if(t.org===''&&t.level==='sub'){if(t.desc)cfgTypeDesc[t.name]=t.desc;else delete cfgTypeDesc[t.name];}
-  });
+  tcData=tcLoad();
+  cfgTypeOptions=tcData.filter(t=>t.enabled!==false).map(t=>t.name);
+  tcData.forEach(t=>{if(t.desc)cfgTypeDesc[t.name]=t.desc;else delete cfgTypeDesc[t.name];});
   if(typeof renderCfgTypeTags==='function')renderCfgTypeTags();
+  if(typeof renderAITags==='function')renderAITags();
 }
 /* 报告配置页新增类型时反向同步到类型配置页（总部下发的本级及以下类型） */
 function tcAddFromCfg(name,desc){
@@ -4762,11 +4831,18 @@ function renderCfgSummary(){
 function renderCfgTypeTags(){
   const wrap=document.getElementById('cfg-tags');
   if(!wrap)return;
-  wrap.innerHTML=cfgTypeOptions.map(t=>{
-    const isDef=DEFAULT_TYPE_NAMES.includes(t);
-    const desc=cfgTypeDesc[t]||'';
-    const adminCtl=(isDef&&curRole!=='admin')?'':`<span class="tag-edit" title="${isDef?'编辑类型说明（仅管理员）':'编辑类型（仅管理员）'}" role="button" tabindex="0" aria-label="编辑 ${t}">✎</span><span class="tag-rm" title="${isDef?'删除默认类型（仅管理员）':'移除'}" role="button" tabindex="0" aria-label="移除 ${t}">×</span>`;
-    return `<span class="tag-pick${cfgTypeSel.includes(t)?' on':''}" data-type="${t}"${desc?` data-tip="${t}|${desc}"`:''}>${t}${adminCtl}</span>`;
+  const viewOrg=document.getElementById('cfg-org')?document.getElementById('cfg-org').value:'中国中化';
+  const pool=cfgPool(viewOrg);
+  if(cfgFilterOrg!==null&&!pool.some(t=>(t.org||'')===cfgFilterOrg))cfgFilterOrg=null;
+  renderCfgFilterChips('cfg',pool);
+  const shown=cfgFilterOrg===null?pool:pool.filter(t=>(t.org||'')===cfgFilterOrg);
+  wrap.innerHTML=shown.map(t=>{
+    const name=t.name;
+    const isDef=DEFAULT_TYPE_NAMES.includes(name);
+    const desc=t.desc||'';
+    const orgTag=t.org?`<span class="tag-org">${dprEsc(t.org)}</span>`:'';
+    const adminCtl=(isDef&&curRole!=='admin')?'':`<span class="tag-edit" title="${isDef?'编辑类型说明（仅管理员）':'编辑类型（仅管理员）'}" role="button" tabindex="0" aria-label="编辑 ${name}">✎</span><span class="tag-rm" title="${isDef?'删除默认类型（仅管理员）':'移除'}" role="button" tabindex="0" aria-label="移除 ${name}">×</span>`;
+    return `<span class="tag-pick${cfgTypeSel.includes(name)?' on':''}" data-type="${dprEsc(name)}"${desc?` data-tip="${dprEsc(name)}|${dprEsc(desc)}"`:''}>${dprEsc(name)}${orgTag}${adminCtl}</span>`;
   }).join('');
   const cnt=document.getElementById('cfg-type-cnt');
   if(cnt)cnt.textContent='已选 '+cfgTypeSel.length+'/'+MAX_RPT_TYPES;
@@ -4812,6 +4888,7 @@ function openCfgModal(){
   const selPeriods=rptConfig.periods||(rptConfig.custom?['自定义']:[rptConfig.period]);
   /* 回显我的配置：所属单位 + 周期多选 */
   document.getElementById('cfg-org').value=rptConfig.org||'中国中化';
+  cfgFilterOrg=null;
   m.querySelectorAll('#cfg-period .tag-pick').forEach(t=>t.classList.toggle('on',selPeriods.includes(t.dataset.pd)));
   cfgTypeSel=rptConfig.types.slice();
   renderCfgTypeTags();
@@ -4839,6 +4916,7 @@ function bindCfgModal(){
   document.getElementById('rpt-cfg-cancel').addEventListener('click',closeCfgModal);
   m.addEventListener('click',e=>{if(e.target===m)closeCfgModal();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.hidden)closeCfgModal();});
+  document.getElementById('cfg-org').addEventListener('change',()=>{cfgFilterOrg=null;renderCfgTypeTags();});
   /* 修订记录弹窗 */
   const hm=document.getElementById('rpt-history-modal');
   document.getElementById('rpt-history-btn').addEventListener('click',openHistoryModal);
