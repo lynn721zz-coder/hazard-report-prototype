@@ -349,10 +349,17 @@
   .tag-pick .tag-org{display:inline-flex;align-items:center;margin-left:5px;padding:0 6px;height:16px;border-radius:var(--radius-sm);background:var(--gray-100);color:var(--text-tertiary);font-size:10.5px;font-weight:400;line-height:16px}
   /* 专项标签徽章 */
   .tc-spec-badge{display:inline-flex;align-items:center;padding:1px 6px;border-radius:var(--radius-sm);background:rgba(10,77,162,.07);border:1px solid rgba(10,77,162,.15);color:var(--sys-primary);font-size:11px;line-height:16px;white-space:nowrap}
-  .tc-spec-chips{display:flex;flex-wrap:wrap;gap:8px}
-  .tc-spec-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border:1px solid var(--border-strong);border-radius:var(--radius-full);font-size:12px;color:var(--text-secondary);background:var(--bg-card);cursor:pointer;user-select:none;transition:all .15s}
+  .tc-spec-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .tc-spec-chip{position:relative;display:inline-flex;align-items:center;gap:5px;padding:5px 26px 5px 11px;border:1px solid var(--border-strong);border-radius:var(--radius-full);font-size:12px;color:var(--text-secondary);background:var(--bg-card);cursor:pointer;user-select:none;transition:all .15s}
   .tc-spec-chip:hover{border-color:var(--sys-primary);color:var(--sys-primary)}
   .tc-spec-chip.on{background:var(--sys-primary-bg);border-color:var(--sys-primary);color:var(--sys-primary-deep);font-weight:500}
+  .tc-spec-edit{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:18px;height:18px;padding:0;border:0;border-radius:3px;background:transparent;color:var(--text-tertiary);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transition:opacity .15s}
+  .tc-spec-chip:hover .tc-spec-edit,.tc-spec-chip:focus-within .tc-spec-edit{opacity:1}
+  .tc-spec-edit:hover{color:var(--sys-primary);background:rgba(10,77,162,.08)}
+  .tc-spec-edit svg{width:12px;height:12px}
+  .tc-spec-add{display:inline-flex;align-items:center;gap:5px;height:29px;padding:0 11px;border:1px dashed var(--border-strong);border-radius:var(--radius-full);background:transparent;color:var(--text-secondary);font-size:12px;cursor:pointer;transition:all .15s}
+  .tc-spec-add:hover{border-color:var(--sys-primary);color:var(--sys-primary)}
+  .tc-spec-add svg{width:13px;height:13px}
   /* 全局标签说明气泡（fixed 定位，不受容器 overflow 裁剪） */
   #tag-tip{position:fixed;max-width:300px;padding:9px 12px;background:#374151;color:#fff;font-size:12px;line-height:1.7;border-radius:var(--radius-md);box-shadow:0 6px 20px rgba(0,0,0,.2);z-index:400;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .16s,transform .16s}
   #tag-tip.show{opacity:1;transform:translateY(0)}
@@ -3991,8 +3998,17 @@ const TC_KEY='typeCfgData';
 const TC_ORGS=['中国昊华','安迪苏','扬农化工','中化蓝天','浙化院','北化机'];
 const TC_LEVELS=[{id:'self',name:'仅本人'},{id:'cur',name:'仅本级'},{id:'sub',name:'本级及以下'}];
 const tcLevelName=id=>(TC_LEVELS.find(l=>l.id===id)||{}).name||'—';
-/* 专项标签：可多选，用于标注类型归属的业务专项 */
-const TC_SPECIALS=['作业许可','承包商管理','设备设施','消防安全','职业健康','环境保护','应急管理','危险化学品'];
+/* 专项标签：单选，标签本身可新增 / 编辑，用于标注类型归属的业务专项 */
+const TC_SPECIAL_KEY='typeSpecialTags';
+function tcLoadSpecials(){
+  try{
+    const raw=localStorage.getItem(TC_SPECIAL_KEY);
+    if(raw){const a=JSON.parse(raw);if(Array.isArray(a)&&a.length)return a;}
+  }catch(e){}
+  return ['作业许可','承包商管理','设备设施','消防安全','职业健康','环境保护','应急管理','危险化学品'];
+}
+let TC_SPECIALS=tcLoadSpecials();
+function tcSaveSpecials(){try{localStorage.setItem(TC_SPECIAL_KEY,JSON.stringify(TC_SPECIALS));}catch(e){}}
 let tcSpecials=[];
 let tcData=[],tcEditId=null,tcDetailId=null,tcLockScope=false,tcPage=1,tcPageSize=10,tcFilter={};
 /* 视角权限：tcRole='hq' 总部管理员可维护全部；tcRole='unit' 单位管理员仅可配置和查看本单位类型 */
@@ -4028,6 +4044,82 @@ function tcInitData(){
   return hq.concat(unit);
 }
 function tcSave(){try{localStorage.setItem(TC_KEY,JSON.stringify(tcData));return true;}catch(e){return false;}}
+/* 专项标签：单选 chip；标签本身的新增 / 更名走弹窗 */
+let specModalHideTimer=null;
+function hideSpecModal(){
+  const m=document.getElementById('spec-modal-mask');
+  if(m){m.classList.remove('show');specModalHideTimer=setTimeout(()=>{m.hidden=true;},220);}
+}
+function showSpecModal(oldName){
+  let m=document.getElementById('spec-modal-mask');
+  if(!m){
+    m=document.createElement('div');
+    m.id='spec-modal-mask';m.className='modal-mask';m.hidden=true;
+    m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-labelledby','spec-modal-title');
+    m.innerHTML=`<div class="modal-card" style="width:380px">
+      <div class="modal-head"><h2 id="spec-modal-title">新增专项标签</h2><button class="modal-close" id="spec-modal-close" aria-label="关闭">×</button></div>
+      <div class="modal-body"><label class="field-label" for="tc-spec-edit-input">标签名称</label><input class="fi-input" id="tc-spec-edit-input" maxlength="10" placeholder="请输入标签名称" style="margin-top:8px"></div>
+      <div class="modal-foot"><button class="btn-cancel" id="tc-spec-edit-cancel">取消</button><button class="btn-modal-go" id="tc-spec-edit-ok">确定</button></div>
+    </div>`;
+    document.body.appendChild(m);
+    m.addEventListener('click',e=>{if(e.target===m)hideSpecModal();});
+    document.getElementById('spec-modal-close').addEventListener('click',hideSpecModal);
+    document.getElementById('tc-spec-edit-cancel').addEventListener('click',hideSpecModal);
+    document.addEventListener('keydown',e=>{
+      if(m.hidden)return;
+      if(e.key==='Escape')hideSpecModal();
+      if(e.key==='Enter'&&document.activeElement&&document.activeElement.id==='tc-spec-edit-input'){
+        e.preventDefault();document.getElementById('tc-spec-edit-ok').click();
+      }
+    });
+  }
+  if(specModalHideTimer){clearTimeout(specModalHideTimer);specModalHideTimer=null;}
+  document.getElementById('spec-modal-title').textContent=oldName?'编辑专项标签':'新增专项标签';
+  const input=document.getElementById('tc-spec-edit-input');input.value=oldName||'';
+  const ok=document.getElementById('tc-spec-edit-ok');
+  const newOk=ok.cloneNode(true);ok.parentNode.replaceChild(newOk,ok);
+  newOk.addEventListener('click',()=>{
+    const name=(document.getElementById('tc-spec-edit-input').value||'').trim();
+    if(tcApplySpecChange(oldName,name))hideSpecModal();
+  });
+  m.hidden=false;
+  requestAnimationFrame(()=>{m.classList.add('show');setTimeout(()=>{input.focus();input.select();},60);});
+}
+function renderTcSpecChips(){
+  const box=document.getElementById('tc-specials');if(!box)return;
+  const pencil='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16v4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke="currentColor" stroke-width="1.8"/></svg>';
+  box.innerHTML=TC_SPECIALS.map(s=>`<span class="tc-spec-chip${tcSpecials[0]===s?' on':''}" data-v="${dprEsc(s)}" role="button" tabindex="0"><span class="tc-spec-name">${dprEsc(s)}</span><button type="button" class="tc-spec-edit" data-edit="${dprEsc(s)}" aria-label="编辑标签 ${dprEsc(s)}" title="编辑标签">${pencil}</button></span>`).join('')+`<button type="button" class="tc-spec-add" id="tc-spec-add"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>新增标签</button>`;
+}
+function refreshTqSpecOptions(){
+  const sel=document.getElementById('tq-special');if(!sel)return;
+  const cur=sel.value;
+  sel.innerHTML='<option value="">请选择</option>'+TC_SPECIALS.map(s=>`<option value="${dprEsc(s)}">${dprEsc(s)}</option>`).join('');
+  sel.value=TC_SPECIALS.includes(cur)?cur:'';
+  if(!sel.value&&tcFilter.special)tcFilter.special='';
+}
+function tcApplySpecChange(old,name){
+  if(!name){showToast('请输入标签名称');const i=document.getElementById('tc-spec-edit-input');if(i)i.focus();return false;}
+  if(name.length>10){showToast('标签名称不超过 10 个字');return false;}
+  if(name===old)return true;
+  if(TC_SPECIALS.includes(name)){showToast('标签「'+name+'」已存在');return false;}
+  if(old){
+    TC_SPECIALS=TC_SPECIALS.map(s=>s===old?name:s);
+    tcData.forEach(t=>{if(Array.isArray(t.specials))t.specials=t.specials.map(s=>s===old?name:s);});
+    tcSave();
+    if(tcSpecials[0]===old)tcSpecials=[name];
+    if(tcFilter.special===old)tcFilter.special=name;
+    if(cfgFilterSpecial===old)cfgFilterSpecial=name;
+    if(aiFilterSpecial===old)aiFilterSpecial=name;
+    renderTypeRules();
+  }else{
+    TC_SPECIALS.push(name);
+    tcSpecials=[name];
+  }
+  tcSaveSpecials();
+  refreshTqSpecOptions();renderTcSpecChips();
+  showToast(old?'专项标签已更名：「'+old+'」→「'+name+'」':'已新增专项标签「'+name+'」');
+  return true;
+}
 /* ===== 隐患类型候选池：按登录人所属单位 + 层级可见性过滤 =====
    数据权限以登录人所属单位（CUR_USER_ORG）为准，与报告生成配置弹窗的所属单位下拉无关：
    - 总部登录（中国中化）：看全部类型
@@ -4104,15 +4196,13 @@ function typeCfgHTML(){
       </div>
     </div>
     <div class="mp-query">
-      <div class="mp-query-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+      <div class="mp-query-grid" id="tq-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
         <div class="mp-query-item"><label for="tq-name">类型名称</label><input class="fi-input" id="tq-name" placeholder="请输入类型名称"></div>
         <div class="mp-query-item"><label for="tq-level">适用层级</label><select class="fi-select" id="tq-level" style="appearance:auto;padding-right:8px"><option value="">请选择</option>${TC_LEVELS.map(l=>`<option value="${l.id}">${l.name}</option>`).join('')}</select></div>
         <div class="mp-query-item"><label for="tq-special">专项标签</label><select class="fi-select" id="tq-special" style="appearance:auto;padding-right:8px"><option value="">请选择</option>${TC_SPECIALS.map(s=>`<option value="${s}">${s}</option>`).join('')}</select></div>
         <div class="mp-query-item"><label for="tq-src">类型来源</label><select class="fi-select" id="tq-src" style="appearance:auto;padding-right:8px"><option value="">请选择</option><option value="builtin">系统内置</option><option value="custom">自建</option></select></div>
         <div class="mp-query-item"><label for="tq-enabled">启停状态</label><select class="fi-select" id="tq-enabled" style="appearance:auto;padding-right:8px"><option value="">请选择</option><option value="1">启用</option><option value="0">停用</option></select></div>
-      </div>
-      <div class="mp-query-grid" id="tq-org-row" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-top:10px">
-        <div class="mp-query-item"><label for="tq-org">所属单位</label><select class="fi-select" id="tq-org" style="appearance:auto;padding-right:8px"><option value="">请选择所属单位</option>${TC_ORGS.map(o=>`<option value="${o}">${o}</option>`).join('')}</select></div>
+        <div class="mp-query-item" id="tq-org-row"><label for="tq-org">所属单位</label><select class="fi-select" id="tq-org" style="appearance:auto;padding-right:8px"><option value="">请选择所属单位</option>${TC_ORGS.map(o=>`<option value="${o}">${o}</option>`).join('')}</select></div>
       </div>
       <div class="mp-query-act">
         <button class="btn-rpt-cfg primary" id="tq-search">查询</button>
@@ -4170,8 +4260,8 @@ function typeCfgHTML(){
           <div class="tc-input-count"><textarea class="tc-textarea" id="tc-desc" maxlength="100" placeholder="描述该类型的分析口径与典型情形"></textarea><span class="cnt" id="tc-desc-cnt">0/100</span></div>
         </div>
         <div class="tc-field">
-          <div class="field-label">专项标签 <span style="font-size:12px;color:var(--text-tertiary);font-weight:400">（可多选）</span></div>
-          <div class="tc-spec-chips" id="tc-specials">${TC_SPECIALS.map(s=>`<span class="tc-spec-chip" data-v="${s}" role="button" tabindex="0">${s}</span>`).join('')}</div>
+          <div class="field-label">专项标签</div>
+          <div class="tc-spec-chips" id="tc-specials"></div>
         </div>
         <div class="tc-field" style="margin-bottom:0">
           <div class="field-label">启停状态</div>
@@ -4340,8 +4430,8 @@ function openTcForm(id){
   nameI.disabled=lockName;
   document.getElementById('tc-name-hint').style.display=lockName?'':'none';
   document.getElementById('tc-desc').value=t?(t.desc||''):'';
-  tcSpecials=Array.isArray(t&&t.specials)?t.specials.slice():[];
-  document.querySelectorAll('#tc-specials .tc-spec-chip').forEach(c=>c.classList.toggle('on',tcSpecials.includes(c.dataset.v)));
+  tcSpecials=Array.isArray(t&&t.specials)?t.specials.slice(0,1):[];
+  renderTcSpecChips();
   tcSetSwitch(t?!!t.enabled:true);
   tcSyncCount();tcSyncEnabled();
   tcShowView('form');
@@ -4385,7 +4475,10 @@ function bindTypeCfg(){
   const page=document.getElementById('page-type-cfg');
   if(!page)return;
   const val=id=>document.getElementById(id).value;
-  const syncOrgRow=()=>{document.getElementById('tq-org-row').style.display=tcRole==='hq'?'grid':'none';};
+  const syncOrgRow=()=>{
+    document.getElementById('tq-org-row').style.display=tcRole==='hq'?'':'none';
+    document.getElementById('tq-grid').style.gridTemplateColumns=tcRole==='hq'?'repeat(3,minmax(0,1fr))':'repeat(2,minmax(0,1fr))';
+  };
   syncOrgRow();
   page.querySelector('#tc-role').onchange=function(){
     const v=this.value;
@@ -4487,15 +4580,21 @@ function bindTypeCfg(){
   });
   document.getElementById('tc-name').addEventListener('input',tcSyncCount);
   document.getElementById('tc-desc').addEventListener('input',tcSyncCount);
-  page.querySelectorAll('#tc-specials .tc-spec-chip').forEach(c=>{
-    const toggle=()=>{
-      const v=c.dataset.v;
-      tcSpecials=tcSpecials.includes(v)?tcSpecials.filter(x=>x!==v):tcSpecials.concat(v);
-      c.classList.toggle('on',tcSpecials.includes(v));
-    };
-    c.onclick=toggle;
-    c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}};
-  });
+  const specBox=document.getElementById('tc-specials');
+  specBox.onclick=e=>{
+    const ed=e.target.closest('.tc-spec-edit');
+    if(ed){showSpecModal(ed.dataset.edit);return;}
+    if(e.target.closest('#tc-spec-add')){showSpecModal(null);return;}
+    const chip=e.target.closest('.tc-spec-chip');
+    if(!chip)return;
+    const v=chip.dataset.v;
+    tcSpecials=tcSpecials[0]===v?[]:[v];
+    specBox.querySelectorAll('.tc-spec-chip').forEach(c=>c.classList.toggle('on',c.dataset.v===tcSpecials[0]));
+  };
+  specBox.onkeydown=e=>{
+    const chip=e.target.closest('.tc-spec-chip');
+    if(chip&&(e.key==='Enter'||e.key===' ')){e.preventDefault();chip.click();}
+  };
   document.getElementById('tc-enabled').onclick=function(){setMpSwitch(!this.classList.contains('on'));tcSyncEnabled();};
 }
 /* 报告详情页：下载原始隐患数据清单（Excel，兼容 MS Excel HTML 格式） */
