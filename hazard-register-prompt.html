@@ -436,10 +436,10 @@
     <div class="ana-desc" id="anaDesc"></div>
     <div class="ana-wait" id="anaWait">
       <div class="stg-list">
-        <div class="stg" id="stg1"><div class="stg-row"><span class="ic"></span><span class="stg-t" id="stgT1">识别隐患描述</span></div><div class="stg-out" id="stgOut1"></div></div>
-        <div class="stg" id="stg2"><div class="stg-row"><span class="ic"></span><span class="stg-t" id="stgT2">进行分级分类</span></div><div class="stg-out" id="stgOut2"></div></div>
-        <div class="stg" id="stg3"><div class="stg-row"><span class="ic"></span><span class="stg-t" id="stgT3">生成整改措施</span></div><div class="stg-out" id="stgOut3"></div></div>
-        <div class="stg" id="stg4"><div class="stg-row"><span class="ic"></span><span class="stg-t" id="stgT4">核对标准依据</span></div><div class="stg-out" id="stgOut4"></div></div>
+        <div class="stg" id="stg1"><div class="stg-row"><span class="ic"></span><span class="stg-t" id="stgT1">隐患分类分析</span></div><div class="stg-out" id="stgOut1"></div></div>
+        <div class="stg" id="stg2"><div class="stg-row"><span class="ic"></span><span class="stg-t" id="stgT2">核对标准依据</span></div><div class="stg-out" id="stgOut2"></div></div>
+        <div class="stg" id="stg3"><div class="stg-row"><span class="ic"></span><span class="stg-t" id="stgT3">隐患等级分析</span></div><div class="stg-out" id="stgOut3"></div></div>
+        <div class="stg" id="stg4"><div class="stg-row"><span class="ic"></span><span class="stg-t" id="stgT4">整改措施建议</span></div><div class="stg-out" id="stgOut4"></div></div>
       </div>
       <div class="think-line"><span class="think-txt" id="anaThink">正在解析隐患描述中的关键要素…</span></div>
       <span class="ana-eta" id="anaEta">已等待 0 秒</span>
@@ -853,10 +853,10 @@
   var ANA_RETURN_MS=30000,ANA_P95_MS=60000;   // 真实接入时改为接口回调驱动
   function rnd(a,b){return Math.floor(a+Math.random()*(b-a));}
   var ANA_THINK={
-    1:['正在解析隐患描述中的关键要素…','正在识别作业场景与风险特征…','正在提取照片中的隐患特征…'],
-    2:['正在对照隐患分级判定标准评估等级…','正在判定专业分类与危害因素…','正在比对同类隐患的历史分级记录…','正在校验等级判定的一致性…'],
-    3:['正在检索同类隐患的整改案例…','正在结合现场情况生成整改措施…','正在参考行业标准的管理要求…','正在评估整改措施的可行性与优先级…','正在梳理措施实施的责任与时序…'],
-    4:['正在匹配适用的标准规范条文…','正在检索法规库中的关联条款…','正在核对引用依据的准确性与时效性…','正在核验条文与隐患类型的对应关系…','正在确认标准条款编号…']
+    1:['正在判定专业分类与危害因素…','正在识别作业场景与风险特征…','正在比对同类隐患的历史分类记录…'],
+    2:['正在匹配适用的标准规范条文…','正在检索法规库中的关联条款…','正在核对引用依据的准确性与时效性…','正在确认标准条款编号…'],
+    3:['正在对照隐患分级判定标准评估等级…','正在校验等级判定的一致性…','正在评估隐患的严重程度与可能性…'],
+    4:['正在检索同类隐患的整改案例…','正在结合现场情况生成整改措施…','正在评估整改措施的可行性与优先级…','正在梳理措施实施的责任与时序…']
   };
   var anaSk=[['58%'],['46%'],['82%'],['96%','90%','64%'],['94%','88%','52%']],
       anaTimers=[],anaRaf=0,anaNodeRafs={},anaTick=0,anaOriginals=[],
@@ -939,29 +939,30 @@
     })();
     /* 节点逐个揭示：加载中不显示固定名称，以思考语句轮播代替；完成后定格节点名并出结果 */
     var OUTS={
-      1:'已提炼隐患：电机防护罩锈蚀严重，防护功能失效',
-      2:'初判等级：一般B级隐患 · 专业：设备安全管理',
-      3:'已生成整改措施：停用挂牌上锁，更换修复防护罩',
-      4:'已匹配 GB/T 8196-2018 等 2 项标准依据'
+      1:'已判定分类：设备安全管理 · 物的因素-防护缺陷',
+      2:'已匹配 GB/T 8196-2018 等 2 项标准依据',
+      3:'分析等级：一般B级隐患',
+      4:'已生成措施：停用挂牌上锁，更换修复防护罩'
     };
-    var NAMES={1:'识别隐患描述',2:'进行分级分类',3:'生成整改措施',4:'核对标准依据'};
+    var NAMES={1:'隐患分类分析',2:'核对标准依据',3:'隐患等级分析',4:'整改措施建议'};
     for(var n=2;n<=4;n++)document.getElementById('stg'+n).style.display='none';
     var durs=[rnd(4000,6000),rnd(4000,6000),rnd(5000,7000),rnd(5000,7000)],acc=0;
     durs.forEach(function(d,k){
       var n=k+1,
           tEl=document.getElementById('stgT'+n),
-          npool=ANA_THINK[n],np=1,rotId=0;
+          npool=ANA_THINK[n],np=1,rotId=0,swapId=0;
       if(tEl){
         tEl.textContent=npool[0];
         rotId=setInterval(function(){
           tEl.classList.add('fade');
-          anaTimers.push(setTimeout(function(){tEl.textContent=npool[np%npool.length];np++;tEl.classList.remove('fade');},300));
+          swapId=setTimeout(function(){tEl.textContent=npool[np%npool.length];np++;tEl.classList.remove('fade');},300);
+          anaTimers.push(swapId);
         },2200);
         anaTimers.push(rotId);
       }
       acc+=d;
       anaTimers.push(setTimeout(function(){
-        clearInterval(rotId);
+        clearInterval(rotId);clearTimeout(swapId);
         if(tEl){tEl.classList.remove('fade');tEl.textContent=NAMES[n];}
         stgDone(n);
         document.getElementById('stgOut'+n).textContent=OUTS[n];
