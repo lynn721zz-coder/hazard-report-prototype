@@ -436,10 +436,10 @@
     <div class="ana-desc" id="anaDesc"></div>
     <div class="ana-wait" id="anaWait">
       <div class="stg-list">
-        <div class="stg" id="stg1"><div class="stg-row"><span class="ic"></span><span class="stg-t">识别隐患描述</span></div><div class="stg-out" id="stgOut1"></div></div>
-        <div class="stg" id="stg2"><div class="stg-row"><span class="ic"></span><span class="stg-t">进行分级分类</span></div><div class="stg-out" id="stgOut2"></div></div>
-        <div class="stg" id="stg3"><div class="stg-row"><span class="ic"></span><span class="stg-t">生成整改措施</span></div><div class="stg-out" id="stgOut3"></div></div>
-        <div class="stg" id="stg4"><div class="stg-row"><span class="ic"></span><span class="stg-t">核对标准依据</span></div><div class="stg-out" id="stgOut4"></div></div>
+        <div class="stg" id="stg1"><div class="stg-row"><span class="ic"></span><span class="stg-t" id="stgT1">识别隐患描述</span></div><div class="stg-out" id="stgOut1"></div></div>
+        <div class="stg" id="stg2"><div class="stg-row"><span class="ic"></span><span class="stg-t" id="stgT2">进行分级分类</span></div><div class="stg-out" id="stgOut2"></div></div>
+        <div class="stg" id="stg3"><div class="stg-row"><span class="ic"></span><span class="stg-t" id="stgT3">生成整改措施</span></div><div class="stg-out" id="stgOut3"></div></div>
+        <div class="stg" id="stg4"><div class="stg-row"><span class="ic"></span><span class="stg-t" id="stgT4">核对标准依据</span></div><div class="stg-out" id="stgOut4"></div></div>
       </div>
       <div class="think-line"><span class="think-txt" id="anaThink">正在解析隐患描述中的关键要素…</span></div>
       <span class="ana-eta" id="anaEta">已等待 0 秒</span>
@@ -950,18 +950,19 @@
     durs.forEach(function(d,k){
       var n=k+1,
           tEl=document.getElementById('stgT'+n),
-          npool=ANA_THINK[n],np=1;
-      tEl.textContent=npool[0];
-      var rotId=setInterval(function(){
-        tEl.classList.add('fade');
-        anaTimers.push(setTimeout(function(){tEl.textContent=npool[np%npool.length];np++;tEl.classList.remove('fade');},300));
-      },2200);
-      anaTimers.push(rotId);
+          npool=ANA_THINK[n],np=1,rotId=0;
+      if(tEl){
+        tEl.textContent=npool[0];
+        rotId=setInterval(function(){
+          tEl.classList.add('fade');
+          anaTimers.push(setTimeout(function(){tEl.textContent=npool[np%npool.length];np++;tEl.classList.remove('fade');},300));
+        },2200);
+        anaTimers.push(rotId);
+      }
       acc+=d;
       anaTimers.push(setTimeout(function(){
         clearInterval(rotId);
-        tEl.classList.remove('fade');
-        tEl.textContent=NAMES[n];
+        if(tEl){tEl.classList.remove('fade');tEl.textContent=NAMES[n];}
         stgDone(n);
         document.getElementById('stgOut'+n).textContent=OUTS[n];
         var nx=document.getElementById('stg'+(n+1));
