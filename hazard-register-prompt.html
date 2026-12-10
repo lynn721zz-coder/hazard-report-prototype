@@ -955,10 +955,14 @@
         stgDone(n);
         document.getElementById('stgOut'+n).textContent=OUTS[n];
         var nx=document.getElementById('stg'+(n+1));
-        if(nx)nx.style.display='';
+        if(nx){nx.style.display='';}
+        else{anaTimers.push(setTimeout(anaReturn,1000));}  /* 末节点出结果后1s内返回 */
       },acc));
     });
-    anaTimers.push(setTimeout(function(){        /* 模拟接口一次性返回 */
+    /* 接口返回：字段揭晓 + 收起等待区（末节点完成后1s触发，30s兜底） */
+    var returned=false;
+    function anaReturn(){
+      if(returned)return;returned=true;
       for(var n=1;n<=4;n++)stgDone(n);
       var cards=document.querySelectorAll('#anaFields .af-card');
       [].forEach.call(cards,function(c,i){c.innerHTML=anaOriginals[i];c.classList.add('reveal');});
@@ -971,7 +975,8 @@
           document.getElementById('anaConfirm').style.display='block';
         },460));
       },260));
-    },ANA_RETURN_MS));
+    }
+    anaTimers.push(setTimeout(anaReturn,ANA_RETURN_MS));
     /* 超时安抚（真实接入后生效） */
     anaTimers.push(setTimeout(function(){
       if(document.getElementById('anaWait').style.display!=='none')document.getElementById('anaCalm').style.display='block';
