@@ -844,6 +844,7 @@
      basis:'《电气安全 低压电气装置》（GB/T 16895 系列）；《施工现场临时用电安全技术规范》（JGJ 46，第8章）'}
   ];
   var ANA_RETURN_MS=30000,ANA_P95_MS=60000;   // 真实接入时改为接口回调驱动
+  function rnd(a,b){return Math.floor(a+Math.random()*(b-a));}
   var ANA_THINK={
     2:['正在解析隐患描述中的关键要素…','正在识别作业场景与风险特征…','正在对照隐患分级判定标准评估等级…','正在判定专业分类与危害因素…','正在比对同类隐患的历史分级记录…','正在校验等级判定的一致性…'],
     3:['正在检索同类隐患的整改案例…','正在结合现场情况生成整改措施…','正在参考行业标准的管理要求…','正在评估整改措施的可行性与优先级…','正在梳理措施实施的责任与时序…'],
@@ -897,9 +898,7 @@
     var t0=Date.now(),wb=document.getElementById('anaWait');
     wb.classList.remove('collapse');wb.style.display='';
     document.getElementById('anaCalm').style.display='none';
-    for(var n=1;n<=4;n++)document.getElementById('stg'+n).classList.remove('done','active');
-    document.getElementById('stg1').classList.add('done');
-    document.getElementById('stg2').classList.add('active');
+    for(var n=1;n<=4;n++){var s=document.getElementById('stg'+n);s.classList.remove('done','active');s.classList.add('active');}
     document.getElementById('anaEta').textContent='已等待 0 秒';
     document.getElementById('anaBar').style.width='0%';
     document.getElementById('anaFb').style.display='none';
@@ -913,12 +912,11 @@
     var etaEl=document.getElementById('anaEta');
     anaTick=setInterval(function(){etaEl.textContent='已等待 '+Math.floor((Date.now()-t0)/1000)+' 秒';},250);
     /* 思考语句：按阶段切换语句池 */
-    var thinkEl=document.getElementById('anaThink'),pool=ANA_THINK[2],pi=0;
+    var thinkEl=document.getElementById('anaThink'),pool=[].concat(ANA_THINK[2],ANA_THINK[3],ANA_THINK[4]),pi=0;
     function showThink(){
       thinkEl.classList.add('fade');
       anaTimers.push(setTimeout(function(){thinkEl.textContent=pool[pi%pool.length];pi++;thinkEl.classList.remove('fade');},380));
     }
-    function swapPool(n){pool=ANA_THINK[n];pi=0;showThink();}
     showThink();
     var thinkId=setInterval(showThink,2600);
     anaTimers.push(thinkId);
@@ -929,11 +927,13 @@
       bar.style.width=((1-Math.pow(1-p,3))*88)+'%';
       if(p<1)anaRaf=requestAnimationFrame(crawl);
     })();
-    /* 阶段推进（卡片保持骨架，不提前吐字段） */
-    anaTimers.push(setTimeout(function(){stgDone(2);document.getElementById('stg3').classList.add('active');swapPool(3);},12000));
-    anaTimers.push(setTimeout(function(){stgDone(3);document.getElementById('stg4').classList.add('active');swapPool(4);},21000));
+    /* 阶段推进（并行模拟：四个节点各自随机时长独立完成，先完成先点亮，完成顺序不固定） */
+    var durs=[rnd(4000,9000),rnd(10000,16000),rnd(17000,23000),rnd(24000,28000)],
+        order=[1,2,3,4];
+    for(var i=order.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),tmp=order[i];order[i]=order[j];order[j]=tmp;}
+    order.forEach(function(n,k){anaTimers.push(setTimeout(function(){stgDone(n);},durs[k]));});
     anaTimers.push(setTimeout(function(){        /* 模拟接口一次性返回 */
-      clearInterval(thinkId);stgDone(4);
+      clearInterval(thinkId);for(var n=1;n<=4;n++)stgDone(n);
       var cards=document.querySelectorAll('#anaFields .af-card');
       [].forEach.call(cards,function(c,i){c.innerHTML=anaOriginals[i];c.classList.add('reveal');});
       bar.style.width='100%';
