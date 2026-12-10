@@ -173,9 +173,7 @@
   .stg.active .ic::before{display:none;}
   .stg.active .ic{border:2.5px solid #E3ECFF;border-top-color:var(--primary);border-radius:50%;animation:stgSpin .8s linear infinite;}
   @keyframes stgSpin{to{transform:rotate(360deg);}}
-  .stg-bar{height:3px;background:#EEF1F6;border-radius:2px;margin-left:29px;overflow:hidden;}
-  .stg-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3D6BE0,var(--primary));border-radius:2px;}
-  .stg.done .stg-bar{display:none;}
+  .stg{animation:stgOutIn .35s ease;}
   .stg-out{display:none;font-size:12px;font-weight:400;color:#8A97AB;margin-left:29px;line-height:1.5;}
   .stg.done .stg-out{display:block;animation:stgOutIn .3s ease;}
   @keyframes stgOutIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
@@ -436,10 +434,10 @@
     <div class="ana-desc" id="anaDesc"></div>
     <div class="ana-wait" id="anaWait">
       <div class="stg-list">
-        <div class="stg" id="stg1"><div class="stg-row"><span class="ic"></span><span class="stg-t">识别隐患描述</span></div><div class="stg-bar"><i></i></div><div class="stg-out" id="stgOut1"></div></div>
-        <div class="stg" id="stg2"><div class="stg-row"><span class="ic"></span><span class="stg-t">进行分级分类</span></div><div class="stg-bar"><i></i></div><div class="stg-out" id="stgOut2"></div></div>
-        <div class="stg" id="stg3"><div class="stg-row"><span class="ic"></span><span class="stg-t">生成整改措施</span></div><div class="stg-bar"><i></i></div><div class="stg-out" id="stgOut3"></div></div>
-        <div class="stg" id="stg4"><div class="stg-row"><span class="ic"></span><span class="stg-t">核对标准依据</span></div><div class="stg-bar"><i></i></div><div class="stg-out" id="stgOut4"></div></div>
+        <div class="stg" id="stg1"><div class="stg-row"><span class="ic"></span><span class="stg-t">识别隐患描述</span></div><div class="stg-out" id="stgOut1"></div></div>
+        <div class="stg" id="stg2"><div class="stg-row"><span class="ic"></span><span class="stg-t">进行分级分类</span></div><div class="stg-out" id="stgOut2"></div></div>
+        <div class="stg" id="stg3"><div class="stg-row"><span class="ic"></span><span class="stg-t">生成整改措施</span></div><div class="stg-out" id="stgOut3"></div></div>
+        <div class="stg" id="stg4"><div class="stg-row"><span class="ic"></span><span class="stg-t">核对标准依据</span></div><div class="stg-out" id="stgOut4"></div></div>
       </div>
       <div class="think-line"><span class="think-txt" id="anaThink">正在解析隐患描述中的关键要素…</span></div>
       <span class="ana-eta" id="anaEta">已等待 0 秒</span>
@@ -936,24 +934,24 @@
       bar.style.width=((1-Math.pow(1-p,3))*88)+'%';
       if(p<1)anaRaf=requestAnimationFrame(crawl);
     })();
-    /* 阶段推进（并行模拟：四节点各带独立进度条、随机时长独立完成，先完成先出结果） */
+    /* 节点逐个揭示：完成一个再展示下一个，节奏随机（底层并行的演示化表达） */
     var OUTS={
       1:'已提炼隐患：电机防护罩锈蚀严重，防护功能失效',
       2:'初判等级：一般B级隐患 · 专业：设备安全管理',
       3:'已生成整改措施：停用挂牌上锁，更换修复防护罩',
       4:'已匹配 GB/T 8196-2018 等 2 项标准依据'
     };
-    var durs=[rnd(5000,9000),rnd(11000,16000),rnd(17000,23000),rnd(24000,28000)],
-        order=[1,2,3,4];
-    for(var i=order.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),tmp=order[i];order[i]=order[j];order[j]=tmp;}
-    order.forEach(function(n,k){
-      var dur=durs[k],bar=document.querySelector('#stg'+n+' .stg-bar i');
-      (function tick(){
-        var p=Math.min(1,(Date.now()-t0)/dur);
-        bar.style.width=(p<1?((1-Math.pow(1-p,2))*95):100)+'%';
-        if(p<1){anaNodeRafs[n]=requestAnimationFrame(tick);}
-        else{stgDone(n);document.getElementById('stgOut'+n).textContent=OUTS[n];}
-      })();
+    for(var n=2;n<=4;n++)document.getElementById('stg'+n).style.display='none';
+    var durs=[rnd(4000,6000),rnd(4000,6000),rnd(5000,7000),rnd(5000,7000)],acc=0;
+    durs.forEach(function(d,k){
+      acc+=d;
+      anaTimers.push(setTimeout(function(){
+        var n=k+1;
+        stgDone(n);
+        document.getElementById('stgOut'+n).textContent=OUTS[n];
+        var nx=document.getElementById('stg'+(n+1));
+        if(nx)nx.style.display='';
+      },acc));
     });
     anaTimers.push(setTimeout(function(){        /* 模拟接口一次性返回 */
       clearInterval(thinkId);for(var n=1;n<=4;n++)stgDone(n);
