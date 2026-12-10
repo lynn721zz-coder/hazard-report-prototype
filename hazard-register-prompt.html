@@ -174,6 +174,8 @@
   .stg.active .ic{border:2.5px solid #E3ECFF;border-top-color:var(--primary);border-radius:50%;animation:stgSpin .8s linear infinite;}
   @keyframes stgSpin{to{transform:rotate(360deg);}}
   .stg{animation:stgOutIn .35s ease;}
+  .stg-t{transition:opacity .3s ease;}
+  .stg-t.fade{opacity:0;}
   .stg-out{display:none;font-size:12px;font-weight:400;color:#8A97AB;margin-left:29px;line-height:1.5;}
   .stg.done .stg-out{display:block;animation:stgOutIn .3s ease;}
   @keyframes stgOutIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
@@ -851,7 +853,8 @@
   var ANA_RETURN_MS=30000,ANA_P95_MS=60000;   // 真实接入时改为接口回调驱动
   function rnd(a,b){return Math.floor(a+Math.random()*(b-a));}
   var ANA_THINK={
-    2:['正在解析隐患描述中的关键要素…','正在识别作业场景与风险特征…','正在对照隐患分级判定标准评估等级…','正在判定专业分类与危害因素…','正在比对同类隐患的历史分级记录…','正在校验等级判定的一致性…'],
+    1:['正在解析隐患描述中的关键要素…','正在识别作业场景与风险特征…','正在提取照片中的隐患特征…'],
+    2:['正在对照隐患分级判定标准评估等级…','正在判定专业分类与危害因素…','正在比对同类隐患的历史分级记录…','正在校验等级判定的一致性…'],
     3:['正在检索同类隐患的整改案例…','正在结合现场情况生成整改措施…','正在参考行业标准的管理要求…','正在评估整改措施的可行性与优先级…','正在梳理措施实施的责任与时序…'],
     4:['正在匹配适用的标准规范条文…','正在检索法规库中的关联条款…','正在核对引用依据的准确性与时效性…','正在核验条文与隐患类型的对应关系…','正在确认标准条款编号…']
   };
@@ -919,7 +922,7 @@
     var etaEl=document.getElementById('anaEta');
     anaTick=setInterval(function(){etaEl.textContent='已等待 '+Math.floor((Date.now()-t0)/1000)+' 秒';},250);
     /* 思考语句：按阶段切换语句池 */
-    var thinkEl=document.getElementById('anaThink'),pool=[].concat(ANA_THINK[2],ANA_THINK[3],ANA_THINK[4]),pi=0;
+    var thinkEl=document.getElementById('anaThink'),pool=[].concat(ANA_THINK[1],ANA_THINK[2],ANA_THINK[3],ANA_THINK[4]),pi=0;
     function showThink(){
       thinkEl.classList.add('fade');
       anaTimers.push(setTimeout(function(){thinkEl.textContent=pool[pi%pool.length];pi++;thinkEl.classList.remove('fade');},380));
@@ -934,19 +937,31 @@
       bar.style.width=((1-Math.pow(1-p,3))*88)+'%';
       if(p<1)anaRaf=requestAnimationFrame(crawl);
     })();
-    /* 节点逐个揭示：完成一个再展示下一个，节奏随机（底层并行的演示化表达） */
+    /* 节点逐个揭示：加载中不显示固定名称，以思考语句轮播代替；完成后定格节点名并出结果 */
     var OUTS={
       1:'已提炼隐患：电机防护罩锈蚀严重，防护功能失效',
       2:'初判等级：一般B级隐患 · 专业：设备安全管理',
       3:'已生成整改措施：停用挂牌上锁，更换修复防护罩',
       4:'已匹配 GB/T 8196-2018 等 2 项标准依据'
     };
+    var NAMES={1:'识别隐患描述',2:'进行分级分类',3:'生成整改措施',4:'核对标准依据'};
     for(var n=2;n<=4;n++)document.getElementById('stg'+n).style.display='none';
     var durs=[rnd(4000,6000),rnd(4000,6000),rnd(5000,7000),rnd(5000,7000)],acc=0;
     durs.forEach(function(d,k){
+      var n=k+1,
+          tEl=document.getElementById('stgT'+n),
+          npool=ANA_THINK[n],np=1;
+      tEl.textContent=npool[0];
+      var rotId=setInterval(function(){
+        tEl.classList.add('fade');
+        anaTimers.push(setTimeout(function(){tEl.textContent=npool[np%npool.length];np++;tEl.classList.remove('fade');},300));
+      },2200);
+      anaTimers.push(rotId);
       acc+=d;
       anaTimers.push(setTimeout(function(){
-        var n=k+1;
+        clearInterval(rotId);
+        tEl.classList.remove('fade');
+        tEl.textContent=NAMES[n];
         stgDone(n);
         document.getElementById('stgOut'+n).textContent=OUTS[n];
         var nx=document.getElementById('stg'+(n+1));
