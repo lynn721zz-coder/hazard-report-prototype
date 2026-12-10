@@ -179,9 +179,6 @@
   .stg-out{display:none;font-size:12px;font-weight:400;color:#8A97AB;margin-left:29px;line-height:1.5;}
   .stg.done .stg-out{display:block;animation:stgOutIn .3s ease;}
   @keyframes stgOutIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
-  .think-line{height:18px;overflow:hidden;margin:-2px 0 8px;}
-  .think-txt{display:block;font-size:12px;line-height:18px;color:#8A97AB;padding-left:29px;transition:opacity .38s ease,transform .38s ease;}
-  .think-txt.fade{opacity:0;transform:translateY(7px);}
   .ana-eta{font-size:12px;color:#9AA8BB;}
   .ana-prog{height:4px;background:#EEF1F6;border-radius:2px;overflow:hidden;margin:8px 0 6px;}
   .ana-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3D6BE0,var(--primary));border-radius:2px;}
@@ -441,7 +438,6 @@
         <div class="stg" id="stg3"><div class="stg-row"><span class="ic"></span><span class="stg-t" id="stgT3">隐患等级分析</span></div><div class="stg-out" id="stgOut3"></div></div>
         <div class="stg" id="stg4"><div class="stg-row"><span class="ic"></span><span class="stg-t" id="stgT4">整改措施建议</span></div><div class="stg-out" id="stgOut4"></div></div>
       </div>
-      <div class="think-line"><span class="think-txt" id="anaThink">正在解析隐患描述中的关键要素…</span></div>
       <span class="ana-eta" id="anaEta">已等待 0 秒</span>
       <div class="ana-prog"><i id="anaBar"></i></div>
       <div class="ana-calm" id="anaCalm">分析仍在进行，请耐心等待；你也可以先返回，完成后将在消息中通知你。</div>
@@ -921,15 +917,7 @@
     /* 正向计时 */
     var etaEl=document.getElementById('anaEta');
     anaTick=setInterval(function(){etaEl.textContent='已等待 '+Math.floor((Date.now()-t0)/1000)+' 秒';},250);
-    /* 思考语句：按阶段切换语句池 */
-    var thinkEl=document.getElementById('anaThink'),pool=[].concat(ANA_THINK[1],ANA_THINK[2],ANA_THINK[3],ANA_THINK[4]),pi=0;
-    function showThink(){
-      thinkEl.classList.add('fade');
-      anaTimers.push(setTimeout(function(){thinkEl.textContent=pool[pi%pool.length];pi++;thinkEl.classList.remove('fade');},380));
-    }
-    showThink();
-    var thinkId=setInterval(showThink,2600);
-    anaTimers.push(thinkId);
+    /* 思考语句仅在加载节点的标题位置轮播（全局思考行已移除，避免重复） */
     /* 进度条：28s 缓动至 88%，完成补满 */
     var bar=document.getElementById('anaBar');
     (function crawl(){
@@ -971,7 +959,7 @@
       },acc));
     });
     anaTimers.push(setTimeout(function(){        /* 模拟接口一次性返回 */
-      clearInterval(thinkId);for(var n=1;n<=4;n++)stgDone(n);
+      for(var n=1;n<=4;n++)stgDone(n);
       var cards=document.querySelectorAll('#anaFields .af-card');
       [].forEach.call(cards,function(c,i){c.innerHTML=anaOriginals[i];c.classList.add('reveal');});
       bar.style.width='100%';
