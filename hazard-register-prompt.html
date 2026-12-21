@@ -848,12 +848,17 @@
   ];
   var ANA_RETURN_MS=30000,ANA_P95_MS=60000;   // 真实接入时改为接口回调驱动
   function rnd(a,b){return Math.floor(a+Math.random()*(b-a));}
-  var ANA_THINK={
-    1:['正在判定专业分类与危害因素…','正在识别作业场景与风险特征…','正在比对同类隐患的历史分类记录…'],
-    2:['正在匹配适用的标准规范条文…','正在检索法规库中的关联条款…','正在核对引用依据的准确性与时效性…','正在确认标准条款编号…'],
-    3:['正在对照隐患分级判定标准评估等级…','正在校验等级判定的一致性…','正在评估隐患的严重程度与可能性…'],
-    4:['正在检索同类隐患的整改案例…','正在结合现场情况生成整改措施…','正在评估整改措施的可行性与优先级…','正在梳理措施实施的责任与时序…']
-  };
+  /* 统一思考语句池：不区分节点、语句内容不体现具体节点特征，避免对后续节点名称形成剧透 */
+  var ANA_THINK=[
+    '正在理解隐患现场信息…','正在交叉核对多路分析结果…','正在汇总已获取的线索…','正在排查可能被忽略的细节…',
+    '正在结合历史案例辅助判断…','正在评估现场风险的影响范围…','正在核对设备与作业环节信息…','正在梳理关键风险点…',
+    '正在校验分析结论的一致性…','正在比对同类场景的通行做法…','正在确认关键判断依据…','正在剔除非关键干扰信息…',
+    '正在补充现场环境上下文…','正在复核已完成的分析结论…','正在整合多来源的分析输入…','正在检查描述与照片信息是否吻合…',
+    '正在推演隐患可能的发展趋势…','正在量化风险的影响程度…','正在汇总阶段性分析产出…','正在组织最终结论的呈现结构…',
+    '正在核对判定口径是否统一…','正在回顾容易被遗漏的关联因素…','正在验证推断的合理性…','正在整理可支撑结论的证据…',
+    '正在权衡不同判断角度…','正在补充必要的背景信息…','正在收敛分析范围…','正在搭建结构化的分析框架…',
+    '正在对各项结论做交叉印证…','正在做输出前的最后核对…','正在梳理隐患涉及的各个环节…','正在结合规范要求逐项比对…'
+  ];
   var anaSk=[['58%'],['46%'],['82%'],['96%','90%','64%'],['94%','88%','52%']],
       anaTimers=[],anaRaf=0,anaNodeRafs={},anaTick=0,anaOriginals=[],
       anaMask=document.getElementById('anaMask'),
@@ -933,17 +938,21 @@
       4:'已生成措施：停用挂牌上锁，更换修复防护罩'
     };
     var NAMES={1:'隐患分类分析',2:'核对标准依据',3:'隐患等级分析',4:'整改措施建议'};
+    /* 统一语句池：打乱后各加载节点顺序取用，短时间不重复 */
+    var tpool=ANA_THINK.slice();
+    for(var i=tpool.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),tt=tpool[i];tpool[i]=tpool[j];tpool[j]=tt;}
+    var tpi=0;
     for(var n=2;n<=4;n++)document.getElementById('stg'+n).style.display='none';
     var durs=[rnd(4000,6000),rnd(4000,6000),rnd(5000,7000),rnd(5000,7000)],acc=0;
     durs.forEach(function(d,k){
       var n=k+1,
           tEl=document.getElementById('stgT'+n),
-          npool=ANA_THINK[n],np=1,rotId=0,swapId=0;
+          rotId=0,swapId=0;
       if(tEl){
-        tEl.textContent=npool[0];
+        tEl.textContent=tpool[tpi++%tpool.length];
         rotId=setInterval(function(){
           tEl.classList.add('fade');
-          swapId=setTimeout(function(){tEl.textContent=npool[np%npool.length];np++;tEl.classList.remove('fade');},300);
+          swapId=setTimeout(function(){tEl.textContent=tpool[tpi++%tpool.length];tEl.classList.remove('fade');},300);
           anaTimers.push(swapId);
         },2200);
         anaTimers.push(rotId);
